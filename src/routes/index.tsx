@@ -1,24 +1,45 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "PeakPoint Operations Platform — Internal Access" },
+      {
+        name: "description",
+        content:
+          "Internal operations platform for PeakPoint Outsourcing: employees, clients, campaigns, recruitment and performance in one secure workspace.",
+      },
+      { property: "og:title", content: "PeakPoint Operations Platform" },
+      {
+        property: "og:description",
+        content: "Secure internal workspace for PeakPoint Outsourcing staff and management.",
+      },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => {
+      navigate({ to: data.session ? "/dashboard" : "/auth", replace: true });
+    });
+  }, [navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground">
+          PP
+        </div>
+        <p className="text-sm text-muted-foreground">Loading your workspace…</p>
+      </div>
     </div>
   );
 }
