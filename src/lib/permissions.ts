@@ -151,3 +151,31 @@ export function primaryRole(roles: AppRole[]): AppRole {
   ];
   return order.find((r) => roles.includes(r)) ?? "employee";
 }
+
+/*
+ * Module capability helpers.
+ *
+ * These mirror the RLS policies already enforced in the database so the UI
+ * hides actions the database would reject. They are a convenience layer only —
+ * the database remains the source of truth.
+ */
+const HR_SET: AppRole[] = [...LEADERSHIP, "hr"];
+const SALES_SET: AppRole[] = [...LEADERSHIP, "sales"];
+
+function any(roles: AppRole[], allowed: AppRole[]): boolean {
+  return allowed.some((r) => roles.includes(r));
+}
+
+/** employees "write" policy: super_admin, admin, operations_manager, hr */
+export const canManageEmployees = (roles: AppRole[]) => any(roles, HR_SET);
+/** teams "write" policy: super_admin, admin, operations_manager, hr */
+export const canManageTeams = (roles: AppRole[]) => any(roles, HR_SET);
+/** clients "write" policy: super_admin, admin, operations_manager, sales */
+export const canManageClients = (roles: AppRole[]) => any(roles, SALES_SET);
+/** campaigns "write" policy: super_admin, admin, operations_manager */
+export const canManageCampaigns = (roles: AppRole[]) => any(roles, LEADERSHIP);
+/** clients "read" policy also includes sales and team_leader */
+export const canReadClients = (roles: AppRole[]) =>
+  any(roles, [...LEADERSHIP, "sales", "team_leader"]);
+/** Only admins may permanently delete records. */
+export const canDeleteRecords = (roles: AppRole[]) => any(roles, ["super_admin", "admin"]);
