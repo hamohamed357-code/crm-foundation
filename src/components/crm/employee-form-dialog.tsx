@@ -49,7 +49,6 @@ import {
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "Enter the employee's full name"),
-  employee_number: z.string().trim().max(40).optional().or(z.literal("")),
   email: z.string().trim().email("Enter a valid email").optional().or(z.literal("")),
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   avatar_url: z.string().trim().url("Enter a valid URL").optional().or(z.literal("")),
@@ -92,7 +91,6 @@ export type EmployeeRecord = {
 
 const emptyValues: EmployeeFormValues = {
   full_name: "",
-  employee_number: "",
   email: "",
   phone: "",
   avatar_url: "",
@@ -113,7 +111,6 @@ const emptyValues: EmployeeFormValues = {
 function toValues(employee: EmployeeRecord): EmployeeFormValues {
   return {
     full_name: employee.full_name ?? "",
-    employee_number: employee.employee_number ?? "",
     email: employee.email ?? "",
     phone: employee.phone ?? "",
     avatar_url: employee.avatar_url ?? "",
@@ -160,7 +157,6 @@ export function EmployeeFormDialog({
     mutationFn: async (values: EmployeeFormValues) => {
       const payload = {
         full_name: values.full_name.trim(),
-        employee_number: toNullable(values.employee_number),
         email: toNullable(values.email),
         phone: toNullable(values.phone),
         avatar_url: toNullable(values.avatar_url),
