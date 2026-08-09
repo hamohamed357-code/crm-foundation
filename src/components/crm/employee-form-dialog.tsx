@@ -245,19 +245,16 @@ export function EmployeeFormDialog({
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="employee_number"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Employee ID</FormLabel>
-                      <FormControl>
-                        <Input placeholder="PP-0001" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <FormItem>
+                  <FormLabel>Employee ID</FormLabel>
+                  <FormControl>
+                    <Input value={employee?.employee_number ?? "Generated automatically"} readOnly disabled />
+                  </FormControl>
+                  <FormDescription>
+                    Assigned by the system and permanent — it can never be edited or reused.
+                  </FormDescription>
+                </FormItem>
+
                 <FormField
                   control={form.control}
                   name="email"
