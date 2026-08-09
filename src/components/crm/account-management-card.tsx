@@ -101,7 +101,10 @@ export function AccountManagementCard({
   });
 
   const terminateMutation = useMutation({
-    mutationFn: () => terminate({ data: { employeeId, reason: reason.trim() || undefined } }),
+    mutationFn: () =>
+      terminate({
+        data: reason.trim() ? { employeeId, reason: reason.trim() } : { employeeId },
+      }),
     onSuccess: () => {
       toast.success("Employee terminated — record and history preserved");
       setConfirmTerminate(false);
@@ -307,24 +310,25 @@ export function AccountManagementCard({
         open={confirmTerminate}
         onOpenChange={setConfirmTerminate}
         title="Terminate this employee?"
-        description="The login account is permanently removed and the employee becomes a Former Employee. The Employee ID, profile, attendance, performance, tasks, documents and audit history are all preserved."
+        description={
+          <span className="block space-y-3">
+            <span className="block">
+              The login account is permanently removed and the employee becomes a Former Employee.
+              The Employee ID, profile, attendance, performance, tasks, documents and audit history
+              are all preserved.
+            </span>
+            <Textarea
+              rows={2}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Reason (optional): end of contract, resignation, performance…"
+            />
+          </span>
+        }
         confirmLabel="Terminate employment"
         pending={terminateMutation.isPending}
         onConfirm={() => terminateMutation.mutate()}
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor="termination-reason" className="text-xs">
-            Reason (optional)
-          </Label>
-          <Textarea
-            id="termination-reason"
-            rows={2}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="End of contract, resignation, performance…"
-          />
-        </div>
-      </ConfirmDialog>
+      />
     </Card>
   );
 }
