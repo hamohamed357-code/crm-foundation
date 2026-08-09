@@ -91,6 +91,7 @@ function EmployeesPage() {
   const canManage = canManageEmployees(roles);
 
   const [search, setSearch] = useState("");
+  const [lifecycle, setLifecycle] = useState<"current" | "former" | "all">("current");
   const [status, setStatus] = useState(ALL);
   const [department, setDepartment] = useState(ALL);
   const [team, setTeam] = useState(ALL);
@@ -105,6 +106,7 @@ function EmployeesPage() {
 
   const sortConfig = SORTS.find((s) => s.value === sort) ?? DEFAULT_SORT;
   const filtersActive =
+    lifecycle !== "current" ||
     search.trim() !== "" ||
     status !== ALL ||
     department !== ALL ||
@@ -112,7 +114,7 @@ function EmployeesPage() {
     campaign !== ALL;
 
   const query = useQuery({
-    queryKey: ["employees", { search, status, department, team, campaign, sort, page }],
+    queryKey: ["employees", { search, lifecycle, status, department, team, campaign, sort, page }],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let builder = supabase
@@ -138,6 +140,9 @@ function EmployeesPage() {
           ].join(","),
         );
       }
+      const FORMER: EmploymentStatus[] = ["terminated", "resigned"];
+      if (lifecycle === "current") builder = builder.not("status", "in", "(terminated,resigned)");
+      if (lifecycle === "former") builder = builder.in("status", FORMER);
       if (status !== ALL) builder = builder.eq("status", status as EmploymentStatus);
       if (department !== ALL) builder = builder.eq("department", department);
       if (team !== ALL) builder = builder.eq("team_id", team);
@@ -156,6 +161,7 @@ function EmployeesPage() {
   const rows = query.data?.rows ?? [];
 
   const resetFilters = () => {
+    setLifecycle("current");
     setSearch("");
     setStatus(ALL);
     setDepartment(ALL);
@@ -222,6 +228,23 @@ function EmployeesPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={lifecycle}
+              onValueChange={(value) => {
+                setLifecycle(value as "current" | "former" | "all");
+                setPage(0);
+              }}
+            >
+              <SelectTrigger className="w-full sm:w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="current">Active employees</SelectItem>
+                <SelectItem value="former">Former employees</SelectItem>
+                <SelectItem value="all">All employees</SelectItem>
+              </SelectContent>
+            </Select>
+
             <Select value={status} onValueChange={onFilterChange(setStatus)}>
               <SelectTrigger className="w-full sm:w-44">
                 <SelectValue placeholder="Status" />
