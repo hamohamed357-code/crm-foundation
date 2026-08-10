@@ -12,6 +12,7 @@ import {
   BarChart3,
   FolderLock,
   Settings,
+  ScrollText,
 } from "lucide-react";
 
 export type AppRole =
@@ -115,6 +116,13 @@ export const NAV_ITEMS: NavItem[] = [
     icon: FolderLock,
     roles: [...LEADERSHIP, "hr", "recruiter", "employee"],
     group: "Insights",
+  },
+  {
+    title: "Audit log",
+    url: "/audit-log",
+    icon: ScrollText,
+    roles: [...LEADERSHIP, "hr"],
+    group: "System",
   },
   { title: "Settings", url: "/settings", icon: Settings, roles: ALL, group: "System" },
 ];

@@ -14,6 +14,7 @@ import { canDeleteRecords, canManageEmployees } from "@/lib/permissions";
 import { EMPLOYMENT_TYPE, formatDate, initialsOf } from "@/lib/crm";
 import { EmploymentStatusBadge, Field } from "@/components/crm/status-badges";
 import { ConfirmDialog, ErrorState, LoadingRows } from "@/components/crm/states";
+import { AccountManagementCard } from "@/components/crm/account-management-card";
 import {
   EmployeeFormDialog,
   type EmployeeRecord,
@@ -196,6 +197,7 @@ function EmployeeDetailPage() {
             <CardTitle className="text-sm font-semibold">Employment</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2">
+            <Field label="Employee ID" value={employee.employee_number ?? "—"} />
             <Field label="Date joined" value={formatDate(employee.date_joined)} />
             <Field
               label="Reports to"
@@ -324,6 +326,8 @@ function EmployeeDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      <AccountManagementCard employeeId={employee.id} employeeEmail={employee.email} />
 
       <EmployeeFormDialog open={editOpen} onOpenChange={setEditOpen} employee={employee} />
       <ConfirmDialog

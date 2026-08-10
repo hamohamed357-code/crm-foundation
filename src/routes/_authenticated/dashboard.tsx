@@ -32,11 +32,16 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 type Counts = {
   employees: number;
+  formerEmployees: number;
   clients: number;
   campaigns: number;
   applicants: number;
   myTasks: number;
+  openTasks: number;
+  presentToday: number;
 };
+
+const today = () => new Date().toISOString().slice(0, 10);
 
 function DashboardPage() {
   const { profile, user, roles } = useAuth();
@@ -47,20 +52,79 @@ function DashboardPage() {
     enabled: Boolean(user?.id),
     queryFn: async () => {
       const head = { count: "exact" as const, head: true };
-      const [employees, clients, campaigns, applicants, myTasks] = await Promise.all([
+      const [
+        employees,
+        formerEmployees,
+        clients,
+        campaigns,
+        applicants,
+        myTasks,
+        openTasks,
+        presentToday,
+      ] = await Promise.all([
         supabase.from("employees").select("id", head).eq("status", "active"),
+        supabase.from("employees").select("id", head).in("status", ["terminated", "resigned"]),
         supabase.from("clients").select("id", head).eq("status", "active"),
         supabase.from("campaigns").select("id", head).eq("status", "active"),
         supabase.from("applicants").select("id", head).not("stage", "in", "(hired,rejected)"),
         supabase.from("tasks").select("id", head).eq("assignee_id", user!.id).neq("status", "done"),
+        supabase.from("tasks").select("id", head).in("status", ["todo", "in_progress", "blocked"]),
+        supabase
+          .from("attendance")
+          .select("id", head)
+          .eq("work_date", today())
+          .in("status", ["present", "late"]),
       ]);
       return {
         employees: employees.count ?? 0,
+        formerEmployees: formerEmployees.count ?? 0,
         clients: clients.count ?? 0,
         campaigns: campaigns.count ?? 0,
         applicants: applicants.count ?? 0,
         myTasks: myTasks.count ?? 0,
+        openTasks: openTasks.count ?? 0,
+        presentToday: presentToday.count ?? 0,
       };
+    },
+  });
+
+  const activity = useQuery({
+    queryKey: ["dashboard-activity", user?.id],
+    enabled: Boolean(user?.id),
+    queryFn: async () => {
+      const [tasks, applicants, audits] = await Promise.all([
+        supabase
+          .from("tasks")
+          .select("id, title, status, created_at")
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("applicants")
+          .select("id, full_name, stage, created_at")
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("audit_logs")
+          .select("id, action, employee_name, actor_name, new_value, created_at")
+          .order("created_at", { ascending: false })
+          .limit(5),
+      ]);
+      const items: { id: string; text: string; at: string }[] = [];
+      for (const t of tasks.data ?? [])
+        items.push({ id: `t-${t.id}`, text: `Task created — ${t.title}`, at: t.created_at });
+      for (const a of applicants.data ?? [])
+        items.push({
+          id: `a-${a.id}`,
+          text: `Applicant ${a.full_name} · ${a.stage}`,
+          at: a.created_at,
+        });
+      for (const l of audits.data ?? [])
+        items.push({
+          id: `l-${l.id}`,
+          text: `${l.action.replace(/_/g, " ")} — ${l.employee_name ?? ""}${l.new_value ? ` → ${l.new_value}` : ""} (by ${l.actor_name ?? "system"})`,
+          at: l.created_at,
+        });
+      return items.sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 8);
     },
   });
 
@@ -68,9 +132,13 @@ function DashboardPage() {
 
   const managementStats = [
     { label: "Active employees", value: data?.employees, icon: Users },
-    { label: "Active clients", value: data?.clients, icon: Building2 },
+    { label: "Present today", value: data?.presentToday, icon: CalendarCheck },
     { label: "Active campaigns", value: data?.campaigns, icon: Megaphone },
     { label: "Open applicants", value: data?.applicants, icon: UserSearch },
+    { label: "Active clients", value: data?.clients, icon: Building2 },
+    { label: "Open tasks", value: data?.openTasks, icon: ListChecks },
+    { label: "My open tasks", value: data?.myTasks, icon: ListChecks },
+    { label: "Former employees", value: data?.formerEmployees, icon: Users },
   ];
 
   const employeeStats = [
@@ -79,6 +147,7 @@ function DashboardPage() {
   ];
 
   const stats = isManagement ? managementStats : employeeStats;
+
 
   return (
     <div className="space-y-5">
@@ -116,12 +185,32 @@ function DashboardPage() {
             <CardTitle className="text-base">Recent activity</CardTitle>
           </CardHeader>
           <CardContent>
-            <EmptyState
-              icon={CalendarCheck}
-              title="No activity recorded yet"
-              description="Activity appears here as your team adds employees, campaigns, applicants and tasks. Nothing is simulated — every figure on this page comes from your own database."
-            />
+            {activity.isLoading ? (
+              <div className="space-y-2">
+                {[0, 1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-9 w-full" />
+                ))}
+              </div>
+            ) : (activity.data?.length ?? 0) === 0 ? (
+              <EmptyState
+                icon={CalendarCheck}
+                title="No activity recorded yet"
+                description="Activity appears here as your team adds employees, campaigns, applicants and tasks. Nothing is simulated — every figure on this page comes from your own database."
+              />
+            ) : (
+              <ul className="divide-y">
+                {activity.data?.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="truncate text-sm text-foreground">{item.text}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {new Date(item.at).toLocaleDateString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
+
         </Card>
 
         <Card>

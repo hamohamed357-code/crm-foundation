@@ -130,6 +130,59 @@ export type Database = {
           },
         ]
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_name: string | null
+          actor_user_id: string | null
+          created_at: string
+          details: Json
+          employee_id: string | null
+          employee_name: string | null
+          employee_number: string | null
+          id: string
+          new_value: string | null
+          previous_value: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_name?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json
+          employee_id?: string | null
+          employee_name?: string | null
+          employee_number?: string | null
+          id?: string
+          new_value?: string | null
+          previous_value?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_name?: string | null
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json
+          employee_id?: string | null
+          employee_name?: string | null
+          employee_number?: string | null
+          id?: string
+          new_value?: string | null
+          previous_value?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaigns: {
         Row: {
           client_id: string | null
@@ -331,6 +384,8 @@ export type Database = {
       }
       employees: {
         Row: {
+          account_disabled: boolean
+          account_disabled_at: string | null
           address: string | null
           avatar_url: string | null
           campaign_id: string | null
@@ -350,10 +405,14 @@ export type Database = {
           skills: string[]
           status: Database["public"]["Enums"]["employment_status"]
           team_id: string | null
+          terminated_at: string | null
+          termination_reason: string | null
           updated_at: string
           user_id: string | null
         }
         Insert: {
+          account_disabled?: boolean
+          account_disabled_at?: string | null
           address?: string | null
           avatar_url?: string | null
           campaign_id?: string | null
@@ -373,10 +432,14 @@ export type Database = {
           skills?: string[]
           status?: Database["public"]["Enums"]["employment_status"]
           team_id?: string | null
+          terminated_at?: string | null
+          termination_reason?: string | null
           updated_at?: string
           user_id?: string | null
         }
         Update: {
+          account_disabled?: boolean
+          account_disabled_at?: string | null
           address?: string | null
           avatar_url?: string | null
           campaign_id?: string | null
@@ -396,6 +459,8 @@ export type Database = {
           skills?: string[]
           status?: Database["public"]["Enums"]["employment_status"]
           team_id?: string | null
+          terminated_at?: string | null
+          termination_reason?: string | null
           updated_at?: string
           user_id?: string | null
         }
