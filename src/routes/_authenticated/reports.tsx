@@ -239,7 +239,7 @@ function ReportsPage() {
         </Card>
       ) : coreError ? (
         <ErrorState
-          message={coreError instanceof Error ? coreError.message : undefined}
+          {...(coreError instanceof Error ? { message: coreError.message } : {})}
           onRetry={() => {
             void employeesQuery.refetch();
             void campaignsQuery.refetch();
@@ -295,7 +295,7 @@ function ReportsPage() {
               </Card>
             ) : attendanceQuery.isError ? (
               <ErrorState
-                message={attendanceQuery.error instanceof Error ? attendanceQuery.error.message : undefined}
+                {...(attendanceQuery.error instanceof Error ? { message: attendanceQuery.error.message } : {})}
                 onRetry={() => void attendanceQuery.refetch()}
               />
             ) : attendanceTotal === 0 ? (
@@ -403,7 +403,7 @@ function ReportsPage() {
               </Card>
             ) : performanceQuery.isError ? (
               <ErrorState
-                message={performanceQuery.error instanceof Error ? performanceQuery.error.message : undefined}
+                {...(performanceQuery.error instanceof Error ? { message: performanceQuery.error.message } : {})}
                 onRetry={() => void performanceQuery.refetch()}
               />
             ) : scored.length === 0 ? (
