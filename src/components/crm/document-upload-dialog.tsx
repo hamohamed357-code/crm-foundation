@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -27,7 +27,6 @@ import {
   useClientOptions,
   useEmployeeOptions,
 } from "@/hooks/use-crm-refs";
-import { useApplicantOptions } from "@/hooks/use-applicant-options";
 import { DOCUMENT_CATEGORY_OPTIONS, type DocumentCategory } from "./document-shared";
 
 const MAX_SIZE = 20 * 1024 * 1024;
@@ -49,7 +48,20 @@ export function DocumentUploadDialog({
   const employees = useEmployeeOptions();
   const clients = useClientOptions();
   const campaigns = useCampaignOptions();
-  const applicants = useApplicantOptions();
+  const applicants = useQuery({
+    queryKey: ["ref", "applicants"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("applicants")
+        .select("id, full_name, position_applied")
+        .order("full_name");
+      if (error) throw error;
+      return (data ?? []).map((a) => ({
+        id: a.id,
+        label: a.position_applied ? `${a.full_name} — ${a.position_applied}` : a.full_name,
+      }));
+    },
+  });
 
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
