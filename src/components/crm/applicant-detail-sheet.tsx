@@ -64,6 +64,7 @@ type ApplicantDetail = {
   rejected_reason: string | null;
   hired_employee_id: string | null;
   applied_at: string;
+  campaign_id: string | null;
   campaign: { id: string; name: string } | null;
   hired_employee: { id: string; full_name: string; employee_number: string | null } | null;
 };
