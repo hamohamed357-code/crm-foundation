@@ -185,12 +185,32 @@ function DashboardPage() {
             <CardTitle className="text-base">Recent activity</CardTitle>
           </CardHeader>
           <CardContent>
-            <EmptyState
-              icon={CalendarCheck}
-              title="No activity recorded yet"
-              description="Activity appears here as your team adds employees, campaigns, applicants and tasks. Nothing is simulated — every figure on this page comes from your own database."
-            />
+            {activity.isLoading ? (
+              <div className="space-y-2">
+                {[0, 1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-9 w-full" />
+                ))}
+              </div>
+            ) : (activity.data?.length ?? 0) === 0 ? (
+              <EmptyState
+                icon={CalendarCheck}
+                title="No activity recorded yet"
+                description="Activity appears here as your team adds employees, campaigns, applicants and tasks. Nothing is simulated — every figure on this page comes from your own database."
+              />
+            ) : (
+              <ul className="divide-y">
+                {activity.data?.map((item) => (
+                  <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="truncate text-sm text-foreground">{item.text}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {new Date(item.at).toLocaleDateString()}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
+
         </Card>
 
         <Card>
