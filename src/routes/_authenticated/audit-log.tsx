@@ -165,8 +165,13 @@ function AuditLogPage() {
                 </TableHeader>
                 <TableBody>
                   {query.isLoading ? (
-                    <LoadingRows rows={6} cols={5} />
+                    <TableRow>
+                      <TableCell colSpan={5} className="p-0">
+                        <LoadingRows rows={6} />
+                      </TableCell>
+                    </TableRow>
                   ) : (query.data?.rows.length ?? 0) === 0 ? (
+
                     <TableRow>
                       <TableCell colSpan={5} className="p-0">
                         <EmptyState
